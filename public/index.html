@@ -1,1 +1,175 @@
 
+<!DOCTYPE html>
+<html lang="ps">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07130f">
+  <title>STA_LEWANI_MD | WhatsApp Bot</title>
+  <style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;padding:25px 15px;
+      display:flex;align-items:center;justify-content:center;
+      font-family:Arial,sans-serif;color:#f4fff8;
+      background:radial-gradient(circle at top,#174c37,#07130f 65%);
+    }
+    .card{
+      width:100%;max-width:440px;padding:28px 22px;
+      background:#10251c;border:1px solid #286044;
+      border-radius:22px;box-shadow:0 15px 50px #0008;
+      text-align:center;
+    }
+    .logo{
+      width:82px;height:82px;margin:auto auto 15px;
+      border-radius:50%;display:grid;place-items:center;
+      background:#164d35;border:2px solid #38d68a;
+      font-size:29px;font-weight:bold;color:#56f2a6;
+    }
+    h1{font-size:25px;margin:10px 0;color:#55e99c}
+    .sub{color:#b6cdbf;font-size:14px;line-height:1.7}
+    select,input,button{
+      width:100%;padding:14px;margin-top:13px;
+      border-radius:11px;border:1px solid #35644d;
+      background:#091a12;color:white;font-size:15px;
+    }
+    button{
+      background:#20b86d;color:#062014;font-weight:bold;
+      border:0;cursor:pointer;
+    }
+    button:disabled{opacity:.6}
+    .result{
+      display:none;margin-top:18px;padding:15px;
+      border-radius:12px;background:#07170f;
+      border:1px solid #286044;overflow-wrap:anywhere;
+    }
+    .code{font-size:24px;color:#5af0a4;font-weight:bold;letter-spacing:3px}
+    .status{font-size:14px;color:#d4e9dc;line-height:1.7}
+    a{color:#56eaa0;text-decoration:none}
+    footer{margin-top:22px;color:#92aa9b;font-size:12px;line-height:1.8}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">STA</div>
+    <h1>STA_LEWANI_MD</h1>
+    <p class="sub" id="description">خپل WhatsApp حساب د Pairing Code له لارې وصل کړئ</p>
+
+    <select id="language" onchange="changeLanguage()">
+      <option value="ps">پښتو</option>
+      <option value="fa">دری</option>
+      <option value="ur">اردو</option>
+      <option value="en">English</option>
+    </select>
+
+    <input id="number" type="tel" placeholder="د هېواد کوډ سره نمبر ولیکئ">
+
+    <button id="connect" onclick="connectBot()">وصل کول / Connect</button>
+
+    <div class="result" id="result">
+      <p class="status" id="message">ستاسو د Pairing Code غوښتنه روانه ده...</p>
+      <div class="code" id="pairCode"></div>
+    </div>
+
+    <footer>
+      <a href="https://whatsapp.com/channel/0029Vb7nnGCATRSlTZaQfu2k" target="_blank">
+        زموږ WhatsApp چینل
+      </a>
+      <br>STA_LEWANI_MD © 2026
+    </footer>
+  </main>
+
+<script>
+const translations = {
+ ps:{
+  description:"خپل WhatsApp حساب د Pairing Code له لارې وصل کړئ",
+  placeholder:"د هېواد کوډ سره نمبر ولیکئ",
+  connect:"وصل کول",
+  loading:"ستاسو د Pairing Code غوښتنه روانه ده...",
+  error:"ستونزه رامنځته شوه. بیا هڅه وکړئ.",
+  invalid:"مهرباني وکړئ سم نمبر ولیکئ.",
+  success:"ستاسو Pairing Code:"
+ },
+ fa:{
+  description:"حساب واتساپ خود را با کد اتصال وصل کنید",
+  placeholder:"شماره را با کود کشور وارد کنید",
+  connect:"اتصال",
+  loading:"درخواست کد اتصال در حال انجام است...",
+  error:"خطا رخ داد. دوباره تلاش کنید.",
+  invalid:"لطفاً شماره درست وارد کنید.",
+  success:"کد اتصال شما:"
+ },
+ ur:{
+  description:"اپنا واٹس ایپ اکاؤنٹ پیئرنگ کوڈ سے منسلک کریں",
+  placeholder:"ملکی کوڈ کے ساتھ نمبر درج کریں",
+  connect:"منسلک کریں",
+  loading:"پیئرنگ کوڈ کی درخواست جاری ہے...",
+  error:"خرابی ہوئی۔ دوبارہ کوشش کریں۔",
+  invalid:"درست نمبر درج کریں۔",
+  success:"آپ کا پیئرنگ کوڈ:"
+ },
+ en:{
+  description:"Connect your WhatsApp account using a pairing code",
+  placeholder:"Enter number with country code",
+  connect:"Connect",
+  loading:"Requesting your pairing code...",
+  error:"Something went wrong. Please try again.",
+  invalid:"Please enter a valid phone number.",
+  success:"Your pairing code:"
+ }
+};
+
+function changeLanguage(){
+ const lang=document.getElementById("language").value;
+ const t=translations[lang];
+ document.getElementById("description").textContent=t.description;
+ document.getElementById("number").placeholder=t.placeholder;
+ document.getElementById("connect").textContent=t.connect;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ps"||lang==="fa"||lang==="ur"?"rtl":"ltr";
+}
+
+async function connectBot(){
+ const lang=document.getElementById("language").value;
+ const t=translations[lang];
+ const number=document.getElementById("number").value.replace(/\D/g,"");
+ const result=document.getElementById("result");
+ const message=document.getElementById("message");
+ const code=document.getElementById("pairCode");
+ const button=document.getElementById("connect");
+
+ if(number.length<8 || number.length>15){
+  result.style.display="block";
+  message.textContent=t.invalid;
+  code.textContent="";
+  return;
+ }
+
+ button.disabled=true;
+ result.style.display="block";
+ message.textContent=t.loading;
+ code.textContent="";
+
+ try{
+  const response=await fetch("/pair",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({number})
+  });
+  const data=await response.json();
+
+  if(!response.ok) throw new Error(data.error||"Request failed");
+
+  message.textContent=t.success;
+  code.textContent=data.code||data.pairingCode||"";
+  if(!code.textContent) message.textContent=data.message||t.loading;
+ }catch(error){
+  message.textContent=t.error+" "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+</script>
+</body>
+</html>
+
