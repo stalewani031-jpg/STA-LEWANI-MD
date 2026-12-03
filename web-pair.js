@@ -14,7 +14,7 @@ function waitForPairingCode(sock, number) {
         cleanup();
         reject(new Error('WhatsApp اتصال پر وخت چمتو نه شو.'));
       }
-    }, 30000);
+    }, 45000);
 
     const onUpdate = async (update) => {
       if (update.connection === 'close') {
