@@ -201,8 +201,7 @@ app.get('/', (req, res) => {
 
 app.post('/pair', async (req, res) => {
   try {
-    const cleanNumber = String(req.body.phone || '').replace(/[^0-9]/g, '');
-    if (!cleanNumber || cleanNumber.length < 8) {
+    const cleanNumber = String(req.body.number || '').replace(/[^0-9]/g, '');
       return res.status(400).json({ error: 'سمه شمېره ولیکئ.' });
     }
     const sessionDir = path.join(__dirname, 'sessions', cleanNumber);
