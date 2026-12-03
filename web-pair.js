@@ -161,44 +161,6 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', name: 'STA-LEWANI-MD' });
 });
 
-function waitForPairingCode(sock, number) {
-  return new Promise((resolve, reject) => {
-    let requested = false;
-
-    const timer = setTimeout(() => {
-      reject(new Error('WhatsApp اتصال پر وخت چمتو نه شو. بیا هڅه وکړئ.'));
-    }, 25000);
-
-    const onUpdate = async (update) => {
-      if (update.connection === 'close' && !requested) {
-        clearTimeout(timer);
-        sock.ev.off('connection.update', onUpdate);
-        reject(new Error('WhatsApp اتصال بند شو. بیا هڅه وکړئ.'));
-        return;
-      }
-
-      if (
-        !requested &&
-        (update.connection === 'connecting' || update.qr)
-      ) {
-        requested = true;
-
-        try {
-          const code = await sock.requestPairingCode(number);
-          clearTimeout(timer);
-          sock.ev.off('connection.update', onUpdate);
-          resolve(code);
-        } catch (err) {
-          clearTimeout(timer);
-          sock.ev.off('connection.update', onUpdate);
-          reject(err);
-        }
-      }
-    };
-
-    sock.ev.on('connection.update', onUpdate);
-  });
-}
 
 app.post('/pair', async (req, res) => {
   let sock;
